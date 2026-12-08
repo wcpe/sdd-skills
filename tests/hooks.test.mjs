@@ -18,10 +18,10 @@ function makeSddProject() {
 }
 
 function runHook(script, input, { cwd, env = {}, host } = {}) {
-  const args = [path.join(hookDir, 'run-hook.sh')];
+  const args = [path.join(hookDir, 'run-hook.mjs')];
   if (host) args.push('--host', host);
   args.push(script);
-  return spawnSync('sh', args, {
+  return spawnSync(process.execPath, args, {
     cwd: cwd || tmpdir(),
     input: JSON.stringify(input),
     encoding: 'utf8',

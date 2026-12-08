@@ -19,7 +19,7 @@ function makeSddProject() {
 }
 
 function runHook(script, input, { cwd = repoRoot, env = {} } = {}) {
-  return spawnSync('sh', [path.join(hookDir, 'run-hook.sh'), '--host', 'antigravity', script], {
+  return spawnSync(process.execPath, [path.join(hookDir, 'run-hook.mjs'), '--host', 'antigravity', script], {
     cwd,
     input: JSON.stringify(input),
     encoding: 'utf8',

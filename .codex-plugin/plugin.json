@@ -7,8 +7,16 @@
   },
   "homepage": "https://github.com/wcpe/sdd-skills",
   "repository": "https://github.com/wcpe/sdd-skills",
+  "license": "MIT",
+  "keywords": [
+    "sdd",
+    "spec-driven-development",
+    "governance",
+    "skills"
+  ],
   "skills": "./skills/",
-  "mcpServers": "./.codex-plugin/mcp.json",
+  "mcpServers": "./.codex-mcp.json",
+  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "SDD Skills",
     "shortDescription": "规格驱动开发技能集，覆盖项目初始化、迭代、修复、发布与治理同步。",

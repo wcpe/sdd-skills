@@ -5,18 +5,18 @@
       "hooks": [
         {
           "type": "command",
-          "command": "r=\"${DEVIN_PLUGIN_ROOT:-${PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; f=\"$r/hooks/run-hook.sh\"; if [ -n \"$r\" ] && [ -f \"$f\" ]; then sh \"$f\" --host devin guard-commit.js; fi"
+          "command": "node \"${DEVIN_PLUGIN_ROOT:-${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT}}}}\"/hooks/run-hook.mjs --host devin guard-commit.js"
         }
       ]
     }
   ],
   "PostToolUse": [
     {
-      "matcher": "^(edit|write|apply_patch)$",
+      "matcher": "apply_patch|Edit|Write|MultiEdit|edit|write|str_replace_editor|replace",
       "hooks": [
         {
           "type": "command",
-          "command": "r=\"${DEVIN_PLUGIN_ROOT:-${PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; f=\"$r/hooks/run-hook.sh\"; if [ -n \"$r\" ] && [ -f \"$f\" ]; then sh \"$f\" --host devin guard-adr.js; fi"
+          "command": "node \"${DEVIN_PLUGIN_ROOT:-${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT}}}}\"/hooks/run-hook.mjs --host devin guard-adr.js"
         }
       ]
     }
@@ -26,7 +26,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "r=\"${DEVIN_PLUGIN_ROOT:-${PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; f=\"$r/hooks/run-hook.sh\"; if [ -n \"$r\" ] && [ -f \"$f\" ]; then sh \"$f\" --host devin nudge-doc-sync.js; fi"
+          "command": "node \"${DEVIN_PLUGIN_ROOT:-${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT}}}}\"/hooks/run-hook.mjs --host devin nudge-doc-sync.js"
         }
       ]
     }

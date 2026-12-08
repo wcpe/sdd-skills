@@ -7,10 +7,19 @@
   },
   "homepage": "https://github.com/wcpe/sdd-skills",
   "repository": "https://github.com/wcpe/sdd-skills",
+  "license": "MIT",
   "keywords": [
     "sdd",
     "spec-driven-development",
     "governance",
     "skills"
-  ]
+  ],
+  "hooks": "./hooks.json",
+  "mcpServers": {
+    "sdd": {
+      "command": "node",
+      "args": ["scripts/sdd-mcp-launcher.mjs"],
+      "cwd": "."
+    }
+  }
 }

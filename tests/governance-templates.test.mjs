@@ -310,9 +310,9 @@ test('关键治理文本使用简体中文且不存在实际 AI 或作者 footer
 
 test('sdd-skills 版本戳文件与插件清单版本一致', () => {
   const stamp = readRepo('skills', 'init-sdd-project', 'references', 'sdd-skills-version.txt').trim();
-  for (const manifest of ['.claude-plugin', '.codex-plugin', '.devin-plugin']) {
-    const { version } = JSON.parse(readRepo(manifest, 'plugin.json'));
-    assert.equal(stamp, version, `${manifest}/plugin.json 版本必须与 references/sdd-skills-version.txt 一致`);
+  for (const manifest of ['plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.devin-plugin/plugin.json']) {
+    const { version } = JSON.parse(readRepo(...manifest.split('/')));
+    assert.equal(stamp, version, `${manifest} 版本必须与 references/sdd-skills-version.txt 一致`);
   }
   assert.match(syncSkill, /references\/sdd-skills-version\.txt/, 'sync 必须从版本戳文件读取当前版本');
 });
@@ -334,26 +334,29 @@ test('init 与 retrofit 共用安装参考，访谈提供的许可均有模板',
   }
 });
 
-test('hook 经启动器调用，Devin 与 Claude 两份配置指向同一组脚本', () => {
+test('hook 经 run-hook.mjs 调用，Claude / Codex / Devin 三端配置指向同一组脚本', () => {
   const claudeHooks = JSON.parse(readRepo('hooks', 'hooks.json')).hooks;
+  const codexHooks = JSON.parse(readRepo('hooks', 'codex.json')).hooks;
   const devinHooks = JSON.parse(readRepo('hooks.json'));
-  for (const hooks of [claudeHooks, devinHooks]) {
+  for (const hooks of [claudeHooks, codexHooks, devinHooks]) {
     for (const event of ['PreToolUse', 'PostToolUse', 'Stop']) {
       for (const entry of hooks[event]) {
         for (const hook of entry.hooks) {
-          assert.match(hook.command, /hooks\/run-hook\.sh/, `${event} 必须经 run-hook.sh 启动`);
-          assert.doesNotMatch(hook.command, /^node\b/, `${event} 不得直接依赖 PATH 里的 node`);
+          for (const command of [hook.command, hook.commandWindows].filter(Boolean)) {
+            assert.match(command, /hooks[\\/]run-hook\.mjs/, `${event} 必须经 run-hook.mjs 启动`);
+            assert.match(command, /\bnode\b/, `${event} 的 run-hook.mjs 需由 node 启动`);
+          }
         }
       }
     }
   }
-  assert.ok(existsSync(path.join(repoRoot, 'hooks', 'run-hook.sh')));
+  assert.ok(existsSync(path.join(repoRoot, 'hooks', 'run-hook.mjs')));
 });
 
 test('斜杠命令 /sdd 与 /sdd-status 有对应技能', () => {
   for (const name of ['sdd', 'sdd-status']) {
     const skill = readRepo('skills', name, 'SKILL.md');
-    assert.match(skill, new RegExp(`^---\\nname: ${name}\\n`), `${name} 技能 frontmatter name 必须一致`);
+    assert.match(skill, new RegExp(`^---\\r?\\nname: ${name}\\r?\\n`), `${name} 技能 frontmatter name 必须一致`);
   }
 });
 

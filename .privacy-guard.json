@@ -1,0 +1,14 @@
+{
+  "allow": [
+    {
+      "path": "skills/init-sdd-project/templates/gitignore-templates/node.gitignore",
+      "rule": "internal-hostname",
+      "reason": "gitignore 模板中的 env.* 不是主机名"
+    },
+    {
+      "path": "hooks/guard-commit.js",
+      "rule": "smb-share-path",
+      "reason": "正则字面量里的转义反斜杠"
+    }
+  ]
+}

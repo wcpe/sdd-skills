@@ -7,12 +7,12 @@
 除通用 `skills/` 外，本仓库同时带 Claude Code、Codex、Devin 与 Antigravity 的插件入口。Claude Code 通过 `.claude-plugin/plugin.json` 加载斜杠命令、防漂移 hook 与 MCP 工具；Codex 通过 `.codex-plugin/plugin.json` 加载插件展示元数据、workflow skill cards、展示资产与 MCP 工具；Antigravity 通过 `.antigravity-plugin/plugin.json` 加载全部技能、插件元数据与 `mcp_config.json`。各端共用同一套 `SKILL.md` 和同一个 `mcp/sdd-mcp.mjs`，平台专属能力不混用：Claude 的 `commands/` 与 `hooks/` 不会在 Codex / Antigravity 下启用，Codex 的 `agents/openai.yaml` 与 `skills/*/agents/openai.yaml` 只服务 Codex 展示与默认提示。
 
 - **Claude Code**：`commands/` 提供 `/sdd` 路由、`/sdd-status` 以及所有 workflow 快捷入口；`hooks/` 提供提交门、ADR 不可变提醒、文档同步提醒；`.mcp.json` 暴露 `sdd_check_drift`。
-- **OpenAI Codex**：`.codex-plugin/plugin.json`、`agents/openai.yaml`、`assets/` 和 `skills/*/agents/openai.yaml` 提供插件页、图标、能力说明、workflow skill cards 与默认 prompt；`.mcp.json` 暴露 `sdd_check_drift`。
-- **Devin**：`.devin-plugin/plugin.json` 为清单，加载全部技能（含 `sdd` 入口与 `sdd-status`，替代 Devin 不加载的斜杠命令）、根目录 `hooks.json`（护栏 hook，匹配 Devin 的 `exec` / `edit` / `write` / `apply_patch` 工具名，按 `DEVIN_PLUGIN_ROOT` 定位插件；Devin 按 Claude 兼容顺带读到的 `hooks/hooks.json` 会被启动器自动跳过，护栏不会跑两遍）与 `.mcp.json` 的 `sdd_check_drift`。
+- **OpenAI Codex**：`.codex-plugin/plugin.json`、`agents/openai.yaml`、`assets/` 和 `skills/*/agents/openai.yaml` 提供插件页、图标、能力说明、workflow skill cards 与默认 prompt；根目录 `.codex-mcp.json` 暴露 `sdd_check_drift`。
+- **Devin**：`.devin-plugin/plugin.json` 为清单，加载全部技能（含 `sdd` 入口与 `sdd-status`，替代 Devin 不加载的斜杠命令）、根目录 `hooks.json`（护栏 hook，匹配 Devin 的 `exec` 与写工具 `edit` / `write` / `apply_patch` / `replace` 等，按 `DEVIN_PLUGIN_ROOT` 定位插件；Devin 按 Claude 兼容顺带读到的 `hooks/hooks.json` 会被启动器自动跳过，护栏不会跑两遍）与清单内联 `mcpServers` 暴露的 `sdd_check_drift`。
 - **Antigravity**：`.antigravity-plugin/plugin.json` 为清单，加载全部 20 个技能（支持 `/sdd`、`/sdd-status` 等斜杠触发）与 `mcp_config.json`（经 `scripts/sdd-mcp-launcher.mjs` 暴露 `sdd_check_drift`）；根目录 `hooks.json` 保留给 Devin 使用，Antigravity 如需启用护栏 hook 可将下方安装节中的配置片段合并到 `~/.gemini/config/hooks.json`。
 - **opencode**：使用通用 `skills/`，不加载 Claude/Codex 插件专属增强。
 
-护栏 hook 一律经 `hooks/run-hook.sh` 启动：hook 进程拿不到交互 shell 的 PATH 时（如 Devin 云端），它按常见安装位置查找 `node`，找不到 `node` 或插件根时静默放行，不会以 exit 127 报错。护栏统一用 stdout JSON 回给宿主（Devin 与 Claude Code 通用）：提交门以 `decision: block` 拦下不合规提交；ADR 提醒经 `additionalContext` 注入代理上下文；文档同步提醒在回合结束时拦一次、让代理补查文档，再次结束即放行。SDD 项目根从命令的 `workdir` / 开头的 `cd` / 被改文件的路径逐级向上找，不依赖会话的启动目录。
+护栏 hook 一律经 `hooks/run-hook.mjs` 启动：启动器从自身位置定位插件根，找不到目标脚本、子进程启动失败或子进程异常退出时静默放行（仅 `exit 2` 视为护栏主动阻断）。护栏统一用 stdout JSON 回给宿主（Devin 与 Claude Code 通用）：提交门以 `decision: block` 拦下不合规提交；ADR 提醒经 `additionalContext` 注入代理上下文；文档同步提醒在回合结束时拦一次、让代理补查文档，再次结束即放行。SDD 项目根从命令的 `workdir` / 开头的 `cd` / 被改文件的路径逐级向上找，不依赖会话的启动目录。
 
 ## 脚手架技能（一次性套上 SDD）
 
@@ -104,7 +104,7 @@ cp -r sdd-skills/skills/* ~/.codex/skills/          # 全局：所有项目可�
 # 或仅当前项目：拷进 <项目>/.codex/skills/
 ```
 
-插件模式优先，因为它能同时带上 `.mcp.json`、`agents/openai.yaml` 与展示资产。
+插件模式优先，因为它能同时带上 `.codex-mcp.json`、`agents/openai.yaml` 与展示资产。
 
 ### Devin
 
@@ -131,7 +131,7 @@ agy plugin list
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "sh \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.sh\" --host antigravity guard-commit.js",
+>             "command": "node \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.mjs\" --host antigravity guard-commit.js",
 >             "timeout": 10
 >           }
 >         ]
@@ -141,7 +141,7 @@ agy plugin list
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "sh \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.sh\" --host antigravity guard-adr.js",
+>             "command": "node \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.mjs\" --host antigravity guard-adr.js",
 >             "timeout": 10
 >           }
 >         ]
@@ -150,7 +150,7 @@ agy plugin list
 >     "Stop": [
 >       {
 >         "type": "command",
->         "command": "sh \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.sh\" --host antigravity nudge-doc-sync.js",
+>         "command": "node \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.mjs\" --host antigravity nudge-doc-sync.js",
 >         "timeout": 10
 >       }
 >     ]
@@ -174,16 +174,19 @@ cp -r sdd-skills/skills/* ~/.config/opencode/skills/   # 全局：所有项目�
 
 ```
 sdd-skills/                         ← 仓库根 = 插件本体（Claude 经 wcpe/claude-plugins，Codex 经 wcpe/codex-plugins）
+├── plugin.json                     portable 根清单（agent-plugins schema）
 ├── .antigravity-plugin/            Antigravity 插件清单
 │   └── plugin.json
 ├── mcp_config.json                 Antigravity MCP server 注册（使用 ${PLUGIN_ROOT}）
+├── .codex-mcp.json                 Codex MCP server 注册
+├── .mcp.json                       Claude MCP server 注册
 ├── .claude-plugin/                 Claude Code 插件清单
 │   └── plugin.json
 ├── .devin-plugin/                  Devin 插件清单（hooks 见根目录 hooks.json）
 │   └── plugin.json
 ├── hooks.json                      Devin 护栏 hook（Claude 用 hooks/hooks.json）
 ├── .codex-plugin/                  Codex 插件清单
-│   └── plugin.json                 skills 指向 ./skills/，MCP 指向 ./.mcp.json
+│   └── plugin.json                 skills 指向 ./skills/，MCP 指向 ./.codex-mcp.json
 ├── agents/                         Codex 插件级展示元数据
 ├── assets/                         插件图标与展示资源（Codex / Antigravity 共用）
 ├── skills/                         所有技能（SKILL.md，三种工具通用；opencode 靠目录发现）

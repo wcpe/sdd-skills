@@ -6,5 +6,7 @@
     "name": "wcpe"
   },
   "homepage": "https://github.com/wcpe/sdd-skills",
-  "repository": "https://github.com/wcpe/sdd-skills"
+  "repository": "https://github.com/wcpe/sdd-skills",
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json"
 }
