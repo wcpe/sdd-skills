@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "sdd-skills",
   "displayName": "SDD Skills",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "规格驱动开发（SDD）技能集：2 个脚手架技能（init / retrofit）、sdd 入口与 sdd-status，外加 16 个 sdd-* 迭代工作流技能，附 MCP 漂移检查工具 sdd_check_drift。",
   "logo": "assets/sdd-skills.svg",
   "suggestedPrompts": [

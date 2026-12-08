@@ -22,7 +22,7 @@ test('portable 与 Claude / Codex / Devin / Antigravity 清单身份一致', () 
   assert.equal(root.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
   for (const [label, manifest] of Object.entries({ root, codex, claude, devin, antigravity })) {
     assert.equal(manifest.name, 'sdd-skills', `${label} name 必须一致`)
-    assert.equal(manifest.version, '0.13.0', `${label} version 必须一致`)
+    assert.equal(manifest.version, '0.14.0', `${label} version 必须一致`)
     assert.equal(manifest.homepage, 'https://github.com/wcpe/sdd-skills', `${label} homepage 必须一致`)
     assert.equal(manifest.repository, 'https://github.com/wcpe/sdd-skills', `${label} repository 必须一致`)
   }
