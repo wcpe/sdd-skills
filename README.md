@@ -1,18 +1,24 @@
 # SDD Skills
 
-一套「规格驱动开发（SDD, Spec-Driven Development）」的 AI 编码技能集：**2 个脚手架技能** + **16 个 `sdd-*` 迭代技能** + 一套可复用模板。同一套 `SKILL.md` 通用于 **Claude Code**（插件一键装全部）、**OpenAI Codex**、**Devin**、**Antigravity** 与 **opencode**；Claude Code 下捆绑斜杠命令 / 防漂移护栏 hook / MCP 工具，Codex 下捆绑插件展示元数据 / workflow skill cards / MCP 漂移审计工具，Antigravity 下捆绑插件清单 / 全部技能 / MCP 漂移审计工具。让项目**规格先行、文档即代码、跨会话不漂移**。沉淀自实战项目的治理实践。
+20 个规格驱动开发技能覆盖两个项目脚手架、工作流路由、进度汇报和 16 个迭代流程。Claude Code、Codex、Devin、Antigravity 和 opencode 共用同一套技能和模板。Claude Code 还提供斜杠命令，Codex 提供工作流卡片和默认提示。
 
-## 插件能力
+## 按需检查
 
-除通用 `skills/` 外，本仓库同时带 Claude Code、Codex、Devin 与 Antigravity 的插件入口。Claude Code 通过 `.claude-plugin/plugin.json` 加载斜杠命令、防漂移 hook 与 MCP 工具；Codex 通过 `.codex-plugin/plugin.json` 加载插件展示元数据、workflow skill cards、展示资产与 MCP 工具；Antigravity 通过 `.antigravity-plugin/plugin.json` 加载全部技能、插件元数据与 `mcp_config.json`。各端共用同一套 `SKILL.md` 和同一个 `mcp/sdd-mcp.mjs`，平台专属能力不混用：Claude 的 `commands/` 与 `hooks/` 不会在 Codex / Antigravity 下启用，Codex 的 `agents/openai.yaml` 与 `skills/*/agents/openai.yaml` 只服务 Codex 展示与默认提示。
+0.16.0 已移除 Node MCP 和所有会话钩子。升级后，手动登记过旧服务或钩子的用户需要在对应宿主的设置中移除旧入口。仓库级 Git 钩子不受影响。技能正文和模板无需 Node 或 Python。需要机器检查时，从已安装的 sdd-status 技能目录运行 Python 3.9+ 标准库脚本。以下示例以插件根目录为起点，目标项目用本地实际路径替换。
 
-- **Claude Code** 的 `commands/` 提供 `/sdd` 路由、`/sdd-status` 以及所有 workflow 快捷入口，`hooks/hooks.json` 提供回合结束时的文档同步提醒，`.mcp.json` 暴露 `sdd_check_drift`。
-- **OpenAI Codex**：`.codex-plugin/plugin.json`、`agents/openai.yaml`、`assets/` 和 `skills/*/agents/openai.yaml` 提供插件页、图标、能力说明、workflow skill cards 与默认 prompt；根目录 `.codex-mcp.json` 暴露 `sdd_check_drift`。
-- **Devin** 从 `.devin-plugin/plugin.json` 加载全部技能和内联的 `sdd_check_drift` MCP 配置。根目录 `hooks.json` 注册文档同步提醒，启动器会跳过兼容加载的 Claude 入口。
-- **Antigravity**：`.antigravity-plugin/plugin.json` 为清单，加载全部 20 个技能（支持 `/sdd`、`/sdd-status` 等斜杠触发）与 `mcp_config.json`（经 `scripts/sdd-mcp-launcher.mjs` 暴露 `sdd_check_drift`）；根目录 `hooks.json` 保留给 Devin 使用，Antigravity 如需启用护栏 hook 可将下方安装节中的配置片段合并到 `~/.gemini/config/hooks.json`。
-- **opencode**：使用通用 `skills/`，不加载 Claude/Codex 插件专属增强。
+~~~sh
+python -X utf8 skills/sdd-status/scripts/sdd_check.py --project ../project drift
+python -X utf8 skills/sdd-status/scripts/sdd_check.py --project ../project --json sync
+python -X utf8 skills/sdd-status/scripts/sdd_check.py --project ../project adr
+python -X utf8 skills/sdd-status/scripts/sdd_check.py --project ../project commit -F message.txt
+~~~
 
-Claude Code、Codex 和 Devin 默认只注册 `Stop`。回合结束时，`hooks/run-hook.mjs` 调用 `nudge-doc-sync.js`，在 SDD 项目中提醒检查文档同步。普通命令和编辑不会启动这些脚本。提交信息检查和 ADR 不可变提醒仍可按需调用 `hooks/guard-commit.js` 和 `hooks/guard-adr.js`，技能中的提交和 ADR 规则保持不变。
+- **drift** 接替原 sdd_check_drift，列出 FR 状态、标签和漂移信号。读取 PRD 和可用的 Git 标签。缺失 Git 信息时会提示检查未完成。
+- **sync** 在提交前按需核对暂存区代码与文档。多个项目分别指定项目目录运行。
+- **adr** 检查暂存区修改过的 ADR。也可追加一个或多个相对于项目根的文件名，检查工作区文件。决策变化应写新 ADR 取代旧记录。
+- **commit** 直接检查候选消息，支持重复传入 -m、用 -F 从当前目录读取消息文件或传 -F - 从标准输入读取。它不会运行提交命令。
+
+后面三项通过 docs/PRD.md 和 .claude/rules/ 识别 SDD 项目，到达 Git 边界就停止向上查找。非 SDD 项目跳过。默认只报告，提交信息违规返回 2，读文件或读取暂存区失败返回 1。可在子命令前加 --json 获得结构化结果。没有 Python 时请按技能规则人工对照。
 
 ## 脚手架技能（一次性套上 SDD）
 
@@ -70,9 +76,9 @@ Claude Code、Codex 和 Devin 默认只注册 `Stop`。回合结束时，`hooks/
 
 ## 安装
 
-同一套 `skills/`，三种工具都能用。仓库地址：`https://github.com/wcpe/sdd-skills`。
+仓库地址：`https://github.com/wcpe/sdd-skills`。
 
-### Claude Code（插件，一键装全部 18 个）
+### Claude Code（插件，一键装全部 20 个）
 
 本插件经 **wcpe 组织市场**（[wcpe/plugin-marketplaces](https://github.com/wcpe/plugin-marketplaces)，索引 WCPE 各插件）分发，装后默认 **User 作用域**（所有项目可用）：
 
@@ -86,7 +92,7 @@ CLI 等价：`claude plugin marketplace add wcpe/plugin-marketplaces` / `claude 
 
 ### OpenAI Codex
 
-本插件也收录在 **wcpe Codex 插件市场**（[wcpe/plugin-marketplaces](https://github.com/wcpe/plugin-marketplaces)）。Codex 插件模式会额外启用展示元数据、workflow skill cards 与 `sdd_check_drift` MCP 工具。
+本插件也收录在 **wcpe Codex 插件市场**（[wcpe/plugin-marketplaces](https://github.com/wcpe/plugin-marketplaces)）。Codex 插件模式会额外启用展示元数据、workflow skill cards 与按需检查脚本。
 
 本地开发时，若市场仓库和技能仓库位于同一父目录，可在技能仓库根目录执行以下命令。
 
@@ -104,59 +110,20 @@ cp -r sdd-skills/skills/* ~/.codex/skills/          # 全局：所有项目可�
 # 或仅当前项目：拷进 <项目>/.codex/skills/
 ```
 
-插件模式优先，因为它能同时带上 `.codex-mcp.json`、`agents/openai.yaml` 与展示资产。
+插件模式同时提供 `agents/openai.yaml` 与展示资产。
 
 ### Devin
 
-在 Devin 的插件设置里从 GitHub 安装 `wcpe/sdd-skills`（个人或组织范围均可），或在 Devin CLI 里 `devin plugins install wcpe/sdd-skills`。技能以 `/sdd-skills:<技能名>` 暴露（如 `/sdd-skills:sdd 加个导出功能`、`/sdd-skills:sdd-status`；Claude 的 `commands/` 斜杠命令在 Devin 下不加载，用这两个技能代替）；hook 与 MCP 随插件生效，改动对新会话生效。更新插件时从 `https://github.com/wcpe/sdd-skills/tree/master` 重装，只填仓库地址可能仍停在旧提交。
+在 Devin 的插件设置里从 GitHub 安装 `wcpe/sdd-skills`（个人或组织范围均可），或在 Devin CLI 里 `devin plugins install wcpe/sdd-skills`。技能以 `/sdd-skills:<技能名>` 暴露（如 `/sdd-skills:sdd 加个导出功能`、`/sdd-skills:sdd-status`；Claude 的 `commands/` 斜杠命令在 Devin 下不加载，用这两个技能代替）；更新后的技能在新会话生效。更新插件时从 `https://github.com/wcpe/sdd-skills/tree/master` 重装，只填仓库地址可能仍停在旧提交。
 
 ### Antigravity
 
-原生插件清单位于 `.antigravity-plugin/plugin.json`，通过 CLI 一键安装后自动加载全部 20 个技能（同级保留 `init-sdd-project/templates/` 模板引用，支持 `/sdd`、`/sdd-status` 等斜杠调用）与 `mcp_config.json`（`sdd_check_drift` MCP 工具），并自动同步到 Antigravity App 与 CLI：
+原生插件清单位于 `.antigravity-plugin/plugin.json`，通过 CLI 一键安装后自动加载全部 20 个技能（同级保留 `init-sdd-project/templates/` 模板引用，支持 `/sdd`、`/sdd-status` 等斜杠调用），并自动同步到 Antigravity App 与 CLI：
 
 ```bash
 agy plugin install https://github.com/wcpe/sdd-skills
 agy plugin list
 ```
-
-> **关于护栏 Hook**：根目录 `hooks.json` 保留给 Devin 使用（Devin 顶层事件数组 schema 与 Antigravity 命名组 schema 不兼容）。如需在 Antigravity 会话里启用提交门 / ADR 门 / 文档同步提醒，可将以下片段合并到全局 `~/.gemini/config/hooks.json`（或项目 `.agents/hooks.json`）：
->
-> ```json
-> {
->   "sdd-guards": {
->     "enabled": true,
->     "PreToolUse": [
->       {
->         "matcher": "run_command",
->         "hooks": [
->           {
->             "type": "command",
->             "command": "node \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.mjs\" --host antigravity guard-commit.js",
->             "timeout": 10
->           }
->         ]
->       },
->       {
->         "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
->         "hooks": [
->           {
->             "type": "command",
->             "command": "node \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.mjs\" --host antigravity guard-adr.js",
->             "timeout": 10
->           }
->         ]
->       }
->     ],
->     "Stop": [
->       {
->         "type": "command",
->         "command": "node \"$HOME/.gemini/config/plugins/sdd-skills/hooks/run-hook.mjs\" --host antigravity nudge-doc-sync.js",
->         "timeout": 10
->       }
->     ]
->   }
-> }
-> ```
 
 ### opencode
 
@@ -177,19 +144,17 @@ sdd-skills/                         ← 仓库根 = 插件本体（Claude 与 Co
 ├── plugin.json                     portable 根清单（agent-plugins schema）
 ├── .antigravity-plugin/            Antigravity 插件清单
 │   └── plugin.json
-├── mcp_config.json                 Antigravity MCP server 注册（使用 ${PLUGIN_ROOT}）
-├── .codex-mcp.json                 Codex MCP server 注册
-├── .mcp.json                       Claude MCP server 注册
 ├── .claude-plugin/                 Claude Code 插件清单
 │   └── plugin.json
-├── .devin-plugin/                  Devin 插件清单（hooks 见根目录 hooks.json）
+├── .devin-plugin/                  Devin 插件清单
 │   └── plugin.json
-├── hooks.json                      Devin 护栏 hook（Claude 用 hooks/hooks.json）
 ├── .codex-plugin/                  Codex 插件清单
-│   └── plugin.json                 skills 指向 ./skills/，MCP 指向 ./.codex-mcp.json
+│   └── plugin.json                 skills 指向 ./skills/
 ├── agents/                         Codex 插件级展示元数据
 ├── assets/                         插件图标与展示资源（Codex / Antigravity 共用）
-├── skills/                         所有技能（SKILL.md，三种工具通用；opencode 靠目录发现）
+├── skills/                         所有技能（SKILL.md，各宿主通用；opencode 靠目录发现）
+│   ├── sdd/SKILL.md                     工作流路由
+│   ├── sdd-status/                       进度汇报及 scripts/sdd_check.py
 │   ├── init-sdd-project/
 │   │   ├── SKILL.md
 │   │   ├── references/             init / retrofit 共用参考（安装映射 · 既有文件合并 · 收尾验收清单）+ sdd-skills 版本戳

@@ -1,7 +1,7 @@
 {
   "name": "sdd-skills",
-  "version": "0.15.0",
-  "description": "规格驱动开发（SDD）技能集：init-sdd-project / retrofit-to-sdd 两个脚手架技能、sdd 工作流入口与 sdd-status 进度漂移汇报，外加 16 个 sdd-* 迭代工作流技能；附回合结束时的文档同步提醒（仅 SDD 项目生效）与 MCP 工具 sdd_check_drift。",
+  "version": "0.16.0",
+  "description": "规格驱动开发技能集，包含项目脚手架、工作流路由、进度汇报与 16 个迭代技能。提供按需运行的规格漂移、文档同步、提交信息和 ADR 检查。",
   "author": {
     "name": "wcpe"
   },
@@ -13,13 +13,5 @@
     "spec-driven-development",
     "governance",
     "skills"
-  ],
-  "hooks": "./hooks.json",
-  "mcpServers": {
-    "sdd": {
-      "command": "node",
-      "args": ["scripts/sdd-mcp-launcher.mjs"],
-      "cwd": "."
-    }
-  }
+  ]
 }

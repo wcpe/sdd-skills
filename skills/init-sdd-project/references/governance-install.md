@@ -53,7 +53,7 @@
 - [ ] `.claude/rules/.sdd-version` 已写入版本 / 日期 / 来源技能。
 - [ ] 占位符自查（§4）无残留命中。
 - [ ] `AGENTS.md` 存在并指向 `.claude/rules/README.md` 与 `docs/`。
-- [ ] `docs/PRD.md` §4 FR 表为四列 `| FR-NN | 需求 | 优先级 | 状态 |`，可被 `sdd_check_drift` 解析；有该 MCP 工具时跑一次，确认无漂移信号。
+- [ ] `docs/PRD.md` §4 FR 表为四列 `| FR-NN | 需求 | 优先级 | 状态 |`。按 sdd-status 技能说明运行 drift 检查或人工复核，确认无漂移信号。
 - [ ] `.tmp/` 已被忽略：`git check-ignore -q .tmp/x` 成功；`git status` 中没有 `.tmp/` 下文件。
 - [ ] 生成的文档内部链接（README → CONTRIBUTING / LICENSE、rules README → CONTRIBUTING）都能打开。
 - [ ] `.privacy-guard.json` 已落地；装了 privacy-guard 时按 `references/privacy-guard.md` 扫一次并处理 critical，没装就在交付说明里写明「未安装，已跳过」并附安装提示。

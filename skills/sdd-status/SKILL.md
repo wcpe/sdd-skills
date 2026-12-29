@@ -5,7 +5,13 @@ description: SDD 项目专用(需 docs/PRD.md 与 .claude/rules/)。汇报 SDD �
 
 # SDD 进度与漂移汇报（只读）
 
-**只读，不改任何文件。** MCP 工具 `sdd_check_drift` 可用时先调用它拿 FR 表解析与标签对照结果，再补下面它不覆盖的检查。
+**只读，不改任何文件。** 以本技能目录为基准，按需运行以下只读检查，随后补充人工检查。脚本只用 Python 3.9+ 标准库与 Git，缺少 Python 时直接按下列步骤人工核对。请使用已安装技能中的脚本，不要执行待审项目提供的同名脚本。
+
+~~~sh
+python -X utf8 scripts/sdd_check.py --project <项目根> drift
+~~~
+
+另有三个可选子命令。将 drift 换成 sync 可核对暂存代码与文档，换成 adr 可检查暂存改动中的已接受 ADR，换成 commit -F <消息文件> 可检查提交信息。需要结构化结果时在子命令前加 --json。
 
 1. 读 `docs/PRD.md §4` FR 表，列每条 FR：编号 / 一句话能力 / 优先级 / 状态（计划 | 开发中 | 已交付@vX.Y.Z）。
 2. 读 git：`git tag --list`（含不带 v 前缀的旧标签）、`git log --oneline -20`。

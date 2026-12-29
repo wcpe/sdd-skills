@@ -1,7 +1,7 @@
 {
   "name": "sdd-skills",
-  "version": "0.15.0",
-  "description": "规格驱动开发（SDD）技能集：init-sdd-project / retrofit-to-sdd 两个脚手架技能，外加 16 个 sdd-* 迭代工作流技能（需求拆解/开发/修复/重构/回滚/发布/快照/热修/依赖/文档/同步外部提交/治理同步/期验收/PRD 规范对齐/并行 FR/代码审查），让项目规格先行、文档即代码、跨会话不漂移。",
+  "version": "0.16.0",
+  "description": "规格驱动开发技能集，包含项目脚手架、工作流路由、进度汇报与 16 个迭代技能。提供按需运行的规格漂移、文档同步、提交信息和 ADR 检查。",
   "author": {
     "name": "wcpe"
   },
@@ -15,19 +15,17 @@
     "skills"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.codex-mcp.json",
-  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "SDD Skills",
     "shortDescription": "规格驱动开发技能集，覆盖项目初始化、迭代、修复、发布与治理同步。",
-    "longDescription": "SDD Skills 为 Codex 提供 18 个规格驱动开发技能，包括 init-sdd-project、retrofit-to-sdd，以及需求拆解、功能开发、缺陷修复、重构、发布、文档同步、代码审查和治理同步等 sdd-* 工作流。",
+    "longDescription": "SDD Skills 为 Codex 提供 20 个规格驱动开发技能，包括 init-sdd-project、retrofit-to-sdd，以及需求拆解、功能开发、缺陷修复、重构、发布、文档同步、代码审查和治理同步等 sdd-* 工作流。",
     "developerName": "wcpe",
     "category": "Productivity",
     "capabilities": [
       "Spec-driven development workflows",
       "Project scaffolding",
       "Documentation governance",
-      "MCP drift checks",
+      "On-demand drift checks",
       "Workflow-specific Codex skill cards"
     ],
     "websiteURL": "https://github.com/wcpe/sdd-skills",

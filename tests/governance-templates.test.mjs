@@ -334,22 +334,10 @@ test('init 与 retrofit 共用安装参考，访谈提供的许可均有模板',
   }
 });
 
-test('hook 经 run-hook.mjs 调用，Claude / Codex / Devin 三端配置指向同一组脚本', () => {
-  const claudeHooks = JSON.parse(readRepo('hooks', 'hooks.json')).hooks;
-  const codexHooks = JSON.parse(readRepo('hooks', 'codex.json')).hooks;
-  const devinHooks = JSON.parse(readRepo('hooks.json'));
-  for (const hooks of [claudeHooks, codexHooks, devinHooks]) {
-    assert.deepEqual(Object.keys(hooks), ['Stop']);
-    for (const entry of hooks.Stop) {
-      for (const hook of entry.hooks) {
-        for (const command of [hook.command, hook.commandWindows].filter(Boolean)) {
-          assert.match(command, /hooks[\\/]run-hook\.mjs/);
-          assert.match(command, /\bnode\b/);
-        }
-      }
-    }
-  }
-  assert.ok(existsSync(path.join(repoRoot, 'hooks', 'run-hook.mjs')));
+test('按需检查与技能一起分发，初始化项目仍可完成漂移检查', () => {
+  assert.ok(existsSync(path.join(repoRoot, 'skills/sdd-status/scripts/sdd_check.py')));
+  assert.match(readRepo('skills', 'sdd-status', 'SKILL.md'), /scripts\/sdd_check\.py .*drift/);
+  assert.match(readRepo('skills', 'init-sdd-project', 'references', 'governance-install.md'), /drift/);
 });
 
 test('斜杠命令 /sdd 与 /sdd-status 有对应技能', () => {
