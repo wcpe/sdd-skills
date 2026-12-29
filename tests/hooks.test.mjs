@@ -31,16 +31,10 @@ function runHook(script, input, { cwd, env = {}, host } = {}) {
 
 test('Devin hooks.json 按 DEVIN_PLUGIN_ROOT 定位插件，不只依赖 CLAUDE_PLUGIN_ROOT', () => {
   const hooks = JSON.parse(readFileSync(path.join(repoRoot, 'hooks.json'), 'utf8'));
-  for (const event of ['PreToolUse', 'PostToolUse', 'Stop']) {
-    for (const entry of hooks[event]) {
-      for (const hook of entry.hooks) {
-        assert.match(hook.command, /DEVIN_PLUGIN_ROOT/, `${event} 须优先用 DEVIN_PLUGIN_ROOT`);
-        assert.match(hook.command, /--host devin/);
-      }
-    }
-  }
-  assert.equal(hooks.PreToolUse[0].matcher, '^exec$');
-  assert.match('apply_patch', new RegExp(hooks.PostToolUse[0].matcher));
+  assert.deepEqual(Object.keys(hooks), ['Stop']);
+  const command = hooks.Stop[0].hooks[0].command;
+  assert.match(command, /DEVIN_PLUGIN_ROOT/);
+  assert.match(command, /--host devin/);
 });
 
 test('Devin 下按 Claude 兼容加载的 hooks/hooks.json 自动跳过，避免护栏跑两遍', () => {

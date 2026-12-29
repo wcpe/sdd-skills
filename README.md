@@ -6,13 +6,13 @@
 
 除通用 `skills/` 外，本仓库同时带 Claude Code、Codex、Devin 与 Antigravity 的插件入口。Claude Code 通过 `.claude-plugin/plugin.json` 加载斜杠命令、防漂移 hook 与 MCP 工具；Codex 通过 `.codex-plugin/plugin.json` 加载插件展示元数据、workflow skill cards、展示资产与 MCP 工具；Antigravity 通过 `.antigravity-plugin/plugin.json` 加载全部技能、插件元数据与 `mcp_config.json`。各端共用同一套 `SKILL.md` 和同一个 `mcp/sdd-mcp.mjs`，平台专属能力不混用：Claude 的 `commands/` 与 `hooks/` 不会在 Codex / Antigravity 下启用，Codex 的 `agents/openai.yaml` 与 `skills/*/agents/openai.yaml` 只服务 Codex 展示与默认提示。
 
-- **Claude Code**：`commands/` 提供 `/sdd` 路由、`/sdd-status` 以及所有 workflow 快捷入口；`hooks/` 提供提交门、ADR 不可变提醒、文档同步提醒；`.mcp.json` 暴露 `sdd_check_drift`。
+- **Claude Code** 的 `commands/` 提供 `/sdd` 路由、`/sdd-status` 以及所有 workflow 快捷入口，`hooks/hooks.json` 提供回合结束时的文档同步提醒，`.mcp.json` 暴露 `sdd_check_drift`。
 - **OpenAI Codex**：`.codex-plugin/plugin.json`、`agents/openai.yaml`、`assets/` 和 `skills/*/agents/openai.yaml` 提供插件页、图标、能力说明、workflow skill cards 与默认 prompt；根目录 `.codex-mcp.json` 暴露 `sdd_check_drift`。
-- **Devin**：`.devin-plugin/plugin.json` 为清单，加载全部技能（含 `sdd` 入口与 `sdd-status`，替代 Devin 不加载的斜杠命令）、根目录 `hooks.json`（护栏 hook，匹配 Devin 的 `exec` 与写工具 `edit` / `write` / `apply_patch` / `replace` 等，按 `DEVIN_PLUGIN_ROOT` 定位插件；Devin 按 Claude 兼容顺带读到的 `hooks/hooks.json` 会被启动器自动跳过，护栏不会跑两遍）与清单内联 `mcpServers` 暴露的 `sdd_check_drift`。
+- **Devin** 从 `.devin-plugin/plugin.json` 加载全部技能和内联的 `sdd_check_drift` MCP 配置。根目录 `hooks.json` 注册文档同步提醒，启动器会跳过兼容加载的 Claude 入口。
 - **Antigravity**：`.antigravity-plugin/plugin.json` 为清单，加载全部 20 个技能（支持 `/sdd`、`/sdd-status` 等斜杠触发）与 `mcp_config.json`（经 `scripts/sdd-mcp-launcher.mjs` 暴露 `sdd_check_drift`）；根目录 `hooks.json` 保留给 Devin 使用，Antigravity 如需启用护栏 hook 可将下方安装节中的配置片段合并到 `~/.gemini/config/hooks.json`。
 - **opencode**：使用通用 `skills/`，不加载 Claude/Codex 插件专属增强。
 
-护栏 hook 一律经 `hooks/run-hook.mjs` 启动：启动器从自身位置定位插件根，找不到目标脚本、子进程启动失败或子进程异常退出时静默放行（仅 `exit 2` 视为护栏主动阻断）。护栏统一用 stdout JSON 回给宿主（Devin 与 Claude Code 通用）：提交门以 `decision: block` 拦下不合规提交；ADR 提醒经 `additionalContext` 注入代理上下文；文档同步提醒在回合结束时拦一次、让代理补查文档，再次结束即放行。SDD 项目根从命令的 `workdir` / 开头的 `cd` / 被改文件的路径逐级向上找，不依赖会话的启动目录。
+Claude Code、Codex 和 Devin 默认只注册 `Stop`。回合结束时，`hooks/run-hook.mjs` 调用 `nudge-doc-sync.js`，在 SDD 项目中提醒检查文档同步。普通命令和编辑不会启动这些脚本。提交信息检查和 ADR 不可变提醒仍可按需调用 `hooks/guard-commit.js` 和 `hooks/guard-adr.js`，技能中的提交和 ADR 规则保持不变。
 
 ## 脚手架技能（一次性套上 SDD）
 
@@ -74,27 +74,27 @@
 
 ### Claude Code（插件，一键装全部 18 个）
 
-本插件经 **wcpe 组织市场**（[wcpe/claude-plugins](https://github.com/wcpe/claude-plugins)，索引 WCPE 各插件）分发，装后默认 **User 作用域**（所有项目可用）：
+本插件经 **wcpe 组织市场**（[wcpe/plugin-marketplaces](https://github.com/wcpe/plugin-marketplaces)，索引 WCPE 各插件）分发，装后默认 **User 作用域**（所有项目可用）：
 
 ```
-/plugin marketplace add wcpe/claude-plugins   # wcpe 组织市场（含 sdd-skills + mc-testkit 等）
+/plugin marketplace add wcpe/plugin-marketplaces   # wcpe 组织市场（含 sdd-skills + mc-testkit 等）
 /plugin install sdd-skills@wcpe               # 格式：<插件名>@<市场名>
 /plugin marketplace update wcpe               # 以后更新到最新
 ```
 
-CLI 等价：`claude plugin marketplace add wcpe/claude-plugins` / `claude plugin install sdd-skills@wcpe`。
+CLI 等价：`claude plugin marketplace add wcpe/plugin-marketplaces` / `claude plugin install sdd-skills@wcpe`。
 
 ### OpenAI Codex
 
-本插件也收录在 **wcpe Codex 插件市场**（[wcpe/codex-plugins](https://github.com/wcpe/codex-plugins)，本地开发仓库位于 `D:\Projects\codex-plugins`）。Codex 插件模式会额外启用展示元数据、workflow skill cards 与 `sdd_check_drift` MCP 工具。
+本插件也收录在 **wcpe Codex 插件市场**（[wcpe/plugin-marketplaces](https://github.com/wcpe/plugin-marketplaces)）。Codex 插件模式会额外启用展示元数据、workflow skill cards 与 `sdd_check_drift` MCP 工具。
 
-本地开发时：
+本地开发时，若市场仓库和技能仓库位于同一父目录，可在技能仓库根目录执行以下命令。
 
 ```bash
-codex plugin marketplace add D:\Projects\codex-plugins
+codex plugin marketplace add ../plugin-marketplaces
 ```
 
-添加市场后，在 Codex 插件界面安装 `sdd-skills@wcpe`。如果使用远端仓库分发，则把 marketplace 指向 `wcpe/codex-plugins`。
+添加市场后，在 Codex 插件界面安装 `sdd-skills@wcpe`。远端安装可直接执行 `codex plugin marketplace add https://github.com/wcpe/plugin-marketplaces.git`。
 
 如果只想使用技能正文，也可以把技能放进 Codex 的技能目录：
 
@@ -173,7 +173,7 @@ cp -r sdd-skills/skills/* ~/.config/opencode/skills/   # 全局：所有项目�
 ## 仓库结构
 
 ```
-sdd-skills/                         ← 仓库根 = 插件本体（Claude 经 wcpe/claude-plugins，Codex 经 wcpe/codex-plugins）
+sdd-skills/                         ← 仓库根 = 插件本体（Claude 与 Codex 共用 wcpe/plugin-marketplaces）
 ├── plugin.json                     portable 根清单（agent-plugins schema）
 ├── .antigravity-plugin/            Antigravity 插件清单
 │   └── plugin.json

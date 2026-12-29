@@ -1,36 +1,12 @@
 {
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "^exec_command$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/run-hook.mjs\" --host codex guard-commit.js",
-            "commandWindows": "node \"%PLUGIN_ROOT%/hooks/run-hook.mjs\" --host codex guard-commit.js"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "apply_patch|Edit|Write|MultiEdit|edit|write|str_replace_editor|replace",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/run-hook.mjs\" --host codex guard-adr.js",
-            "commandWindows": "node \"%PLUGIN_ROOT%/hooks/run-hook.mjs\" --host codex guard-adr.js"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/hooks/run-hook.mjs\" --host codex nudge-doc-sync.js",
-            "commandWindows": "node \"%PLUGIN_ROOT%/hooks/run-hook.mjs\" --host codex nudge-doc-sync.js"
+            "commandWindows": "node \"${PLUGIN_ROOT}/hooks/run-hook.mjs\" --host codex nudge-doc-sync.js"
           }
         ]
       }

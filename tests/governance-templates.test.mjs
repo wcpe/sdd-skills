@@ -339,13 +339,12 @@ test('hook 经 run-hook.mjs 调用，Claude / Codex / Devin 三端配置指向�
   const codexHooks = JSON.parse(readRepo('hooks', 'codex.json')).hooks;
   const devinHooks = JSON.parse(readRepo('hooks.json'));
   for (const hooks of [claudeHooks, codexHooks, devinHooks]) {
-    for (const event of ['PreToolUse', 'PostToolUse', 'Stop']) {
-      for (const entry of hooks[event]) {
-        for (const hook of entry.hooks) {
-          for (const command of [hook.command, hook.commandWindows].filter(Boolean)) {
-            assert.match(command, /hooks[\\/]run-hook\.mjs/, `${event} 必须经 run-hook.mjs 启动`);
-            assert.match(command, /\bnode\b/, `${event} 的 run-hook.mjs 需由 node 启动`);
-          }
+    assert.deepEqual(Object.keys(hooks), ['Stop']);
+    for (const entry of hooks.Stop) {
+      for (const hook of entry.hooks) {
+        for (const command of [hook.command, hook.commandWindows].filter(Boolean)) {
+          assert.match(command, /hooks[\\/]run-hook\.mjs/);
+          assert.match(command, /\bnode\b/);
         }
       }
     }

@@ -10,8 +10,6 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const readJson = (...segments) => JSON.parse(readFileSync(path.join(repoRoot, ...segments), 'utf8'))
 const readText = (...segments) => readFileSync(path.join(repoRoot, ...segments), 'utf8')
 
-const WRITE_MATCHER = 'apply_patch|Edit|Write|MultiEdit|edit|write|str_replace_editor|replace'
-
 test('portable 与 Claude / Codex / Devin / Antigravity 清单身份一致', () => {
   const root = readJson('plugin.json')
   const codex = readJson('.codex-plugin', 'plugin.json')
@@ -81,7 +79,7 @@ test('hooks / MCP 配置引用的文件与脚本全部存在', () => {
   )
 })
 
-test('Claude / Codex / Devin hooks 统一走 run-hook.mjs，写工具 matcher 一致', () => {
+test('Claude / Codex / Devin 默认只注册一次回合结束提醒', () => {
   const configurations = [
     {
       label: 'Claude',
@@ -102,30 +100,17 @@ test('Claude / Codex / Devin hooks 统一走 run-hook.mjs，写工具 matcher �
       rootPattern: /DEVIN_PLUGIN_ROOT/,
     },
   ]
-  const expectedScriptByEvent = {
-    PreToolUse: 'guard-commit.js',
-    PostToolUse: 'guard-adr.js',
-    Stop: 'nudge-doc-sync.js',
-  }
-
-  for (const configuration of configurations) {
-    assert.equal(configuration.events.PostToolUse[0].matcher, WRITE_MATCHER, `${configuration.label} 写工具 matcher`)
-    for (const [event, expectedScript] of Object.entries(expectedScriptByEvent)) {
-      assert.ok(Array.isArray(configuration.events[event]), `${configuration.label} 缺少 ${event}`)
-      for (const entry of configuration.events[event]) {
-        for (const hook of entry.hooks) {
-          for (const command of [hook.command, hook.commandWindows].filter(Boolean)) {
-            assert.match(command, /hooks[\\/]run-hook\.mjs/, `${configuration.label} ${event} 必须经 run-hook.mjs`)
-            assert.doesNotMatch(command, /run-hook\.sh/, `${configuration.label} ${event} 不得再走 run-hook.sh`)
-            assert.match(command, new RegExp(`--host ${configuration.host}\\b`), `${configuration.label} ${event} host`)
-            assert.match(command, configuration.rootPattern, `${configuration.label} ${event} 插件根变量`)
-            const script = command.match(/([a-z0-9-]+\.js)$/i)
-            assert.ok(script, `${configuration.label} ${event} 必须引用 hook 脚本`)
-            assert.equal(script[1], expectedScript, `${configuration.label} ${event} 脚本`)
-            assert.ok(existsSync(path.join(repoRoot, 'hooks', script[1])), `缺少 hooks/${script[1]}`)
-          }
-        }
-      }
+  for (const { label, host, events, rootPattern } of configurations) {
+    assert.deepEqual(Object.keys(events), ['Stop'], label)
+    assert.equal(events.Stop.length, 1)
+    assert.equal(events.Stop[0].hooks.length, 1)
+    const hook = events.Stop[0].hooks[0]
+    assert.ok(hook.command)
+    for (const command of [hook.command, hook.commandWindows].filter(Boolean)) {
+      assert.match(command, /hooks[\\/]run-hook\.mjs/, label)
+      assert.match(command, new RegExp(`--host ${host}\\b`), label)
+      assert.match(command, rootPattern, label)
+      assert.match(command, /nudge-doc-sync\.js$/, label)
     }
   }
 })
